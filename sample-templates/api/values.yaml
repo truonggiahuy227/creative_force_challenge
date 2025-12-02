@@ -1,0 +1,66 @@
+replicaCount: 3
+
+image:
+  repository: acme/api
+  tag: "c396b1e"
+  pullPolicy: IfNotPresent
+
+healthCheck:
+  enabled: true
+  path: /healthz
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 10
+
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+            - key: app
+              operator: In
+              values:
+                - api
+        topologyKey: kubernetes.io/hostname
+
+service:
+  port: 8080
+
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: api.acme.com
+      paths:
+        - path: /
+          pathType: Prefix
+
+resources:
+  requests:
+    cpu: "250m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+
+hpa:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  cpuUtilization: 70
+  memoryUtilization: 75
+
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+secretName: api-secret
+configMapName: 
+
+extraInitContainer: {}
+extraDeploy:  []
+
+
